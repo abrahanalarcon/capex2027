@@ -10,9 +10,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <CapexProvider>
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <main className="flex-1">
+        <div className="min-h-screen">
+         <Sidebar />
+          <main className="ml-64 min-h-screen">
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/proyectos" element={<ProyectosCapex />} />

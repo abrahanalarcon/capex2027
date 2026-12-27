@@ -12,7 +12,7 @@ const items = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 bg-aes-navy text-white flex flex-col min-h-screen">
+    <aside className="fixed top-0 left-0 w-64 h-screen bg-aes-navy text-white flex flex-col z-50">
       <div className="p-5 border-b border-white/10">
         <div className="bg-white rounded-lg px-3 py-2 mb-3 inline-block">
           <img
