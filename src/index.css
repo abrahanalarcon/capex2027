@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-aes-navy: #0B2A4A;
+  --color-aes-blue: #1E6BB8;
+  --color-aes-cyan: #00A3E0;
+  --color-aes-green: #22C55E;
+  --color-aes-amber: #F59E0B;
+  --color-aes-red: #EF4444;
+}

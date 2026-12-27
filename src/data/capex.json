@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ELEC-01",
+    "no": 1,
+    "estatus": "Cotizado",
+    "area": "Bombas Intanks PM-201A/B/C – protecciones eléctricas",
+    "descripcion": "Modernización de los sistemas de protección eléctrica de las bombas Intanks PM-201A, PM-201B y PM-201C.",
+    "alcance": "Revisión de ingeniería y coordinación de protecciones; suministro de relés SEL y accesorios; montaje/cableado; parametrización; pruebas funcionales.",
+    "prioridad": "Media",
+    "responsable": "AES",
+    "montoUSD": 38362,
+    "montoTexto": "US$21,000 servicio + US$17,362 compra de relés SEL",
+    "duracion": "5–10 días laborables",
+    "tiempoTotal": "8–14 semanas",
+    "proveedor": "SEL-710 Motor Protection Relay / ESCO",
+    "observaciones": "Verificar vigencia de ambas cotizaciones, impuestos y alcance de ingeniería.",
+    "proximoPaso": "Solicitar y comparar cotización desglosada.",
+    "dependencias": "Disponibilidad de equipos; parada o aislamiento de bombas.",
+    "infoPendiente": "Fabricante/modelo de relé; funciones ANSI; cantidad por bomba.",
+    "alertas": []
+  },
+  {
+    "id": "ELEC-02",
+    "no": 2,
+    "estatus": "Idea",
+    "area": "Motor/accionamiento CM-304A – 4.16 kV",
+    "descripcion": "Suministro e instalación de arrancador suave de estado sólido de media tensión para el motor CM-304A (4.16 kV, 1,000 HP).",
+    "alcance": "Confirmación de datos de placa y curva de carga; ingeniería de aplicación; suministro del arrancador.",
+    "prioridad": "Media",
+    "responsable": "AES",
+    "montoUSD": 204301,
+    "montoTexto": "Alternativas: Toshiba Serie JK400 US$204,301.20 y MVC4-41200-E-SWG US$163,555.42.",
+    "duracion": "2–4 semanas",
+    "tiempoTotal": "16–28 semanas",
+    "proveedor": "Referencias Toshiba / MVC4",
+    "observaciones": "Confirmar si las dos referencias son alternativas técnicamente equivalentes.",
+    "proximoPaso": "Preparar hoja de datos del motor y especificación técnica.",
+    "dependencias": "Plazo de fabricación; compatibilidad con switchgear existente.",
+    "infoPendiente": "Fabricante y modelo definitivo; tensión/corriente nominal.",
+    "alertas": []
+  }
+]
