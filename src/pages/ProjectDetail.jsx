@@ -1,29 +1,45 @@
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Pencil, Download, History, AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Pencil, Download, Trash2, AlertTriangle } from 'lucide-react';
 import { useCapex } from '../context/CapexContext';
+import ModalRegistro from '../components/ModalRegistro';
 
 export default function ProjectDetail() {
-  const { id } = useParams();                 // ✅ extrae el id de la URL
-  const { datos, loading, error } = useCapex();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { datos, loading, error, editarRegistro, eliminarRegistro } = useCapex();
+  const [modalOpen, setModalOpen] = useState(false);
 
   if (loading) return <div className="p-6">Cargando Excel...</div>;
   if (error) return <div className="p-6 text-red-600">Error: {error.message}</div>;
 
   const d = datos.find((x) => x.id === id);
-  if (!d) return (
-    <div className="p-6 space-y-3">
-      <div>Proyecto no encontrado: <span className="font-mono">{id}</span></div>
-      <Link to="/" className="text-aes-blue hover:underline text-sm">
-        ← Volver al listado
-      </Link>
-    </div>
-  );
+  if (!d) {
+    return (
+      <div className="p-6 space-y-3">
+        <div>Proyecto no encontrado: <span className="font-mono">{id}</span></div>
+        <Link to="/" className="text-aes-blue hover:underline text-sm">← Volver al listado</Link>
+      </div>
+    );
+  }
+
+  const handleGuardar = (cambios) => {
+    editarRegistro(d.id, cambios);
+    setModalOpen(false);
+  };
+
+  const handleEliminar = () => {
+    if (window.confirm(`¿Eliminar el proyecto ${d.id}? Esta acción no se puede deshacer.`)) {
+      eliminarRegistro(d.id);
+      navigate('/proyectos');
+    }
+  };
 
   return (
     <div className="p-6 space-y-4 bg-slate-50 min-h-screen">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/" className="text-slate-500 hover:text-aes-blue">
+          <Link to="/proyectos" className="text-slate-500 hover:text-aes-blue">
             <ArrowLeft size={18} />
           </Link>
           <div>
@@ -44,18 +60,22 @@ export default function ProjectDetail() {
             </div>
           </div>
         </div>
+
         <div className="flex gap-2 text-xs">
-          <Link to="/" className="px-3 py-1.5 border rounded-lg flex items-center gap-1">
+          <Link to="/proyectos" className="px-3 py-1.5 border rounded-lg flex items-center gap-1 bg-white hover:bg-slate-50">
             <ArrowLeft size={12} /> Volver al Listado
           </Link>
-          <button className="px-3 py-1.5 border rounded-lg flex items-center gap-1">
+          <button
+            onClick={() => setModalOpen(true)}
+            className="px-3 py-1.5 border rounded-lg flex items-center gap-1 bg-white hover:bg-slate-50"
+          >
             <Pencil size={12} /> Editar Registro
           </button>
-          <button className="px-3 py-1.5 border rounded-lg flex items-center gap-1">
-            <Download size={12} /> Exportar PDF
-          </button>
-          <button className="px-3 py-1.5 border rounded-lg flex items-center gap-1">
-            <History size={12} /> Historial
+          <button
+            onClick={handleEliminar}
+            className="px-3 py-1.5 border border-red-200 text-red-600 rounded-lg flex items-center gap-1 bg-white hover:bg-red-50"
+          >
+            <Trash2 size={12} /> Eliminar
           </button>
         </div>
       </div>
@@ -114,6 +134,13 @@ export default function ProjectDetail() {
           <Field label="Información pendiente" value={d.infoPendiente} />
         </div>
       </div>
+
+      <ModalRegistro
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSave={handleGuardar}
+        registro={d}
+      />
     </div>
   );
 }

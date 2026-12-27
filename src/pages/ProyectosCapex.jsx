@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import {
   Search, Download, AlertTriangle, FolderKanban,
-  DollarSign, PlayCircle, Filter, ArrowUpDown, X
+  DollarSign, PlayCircle, ArrowUpDown, X,
+  Plus, Pencil, Trash2,
 } from 'lucide-react';
 import { useCapex } from '../context/CapexContext';
 import KpiCard from '../components/KpiCard';
+import ModalRegistro from '../components/ModalRegistro';
 
 const ESTATUS_BADGE = {
   'En ejecución': 'bg-green-100 text-green-700',
@@ -24,7 +26,11 @@ const PRIORIDAD_BADGE = {
 };
 
 export default function ProyectosCapex() {
-  const { datos, loading, error } = useCapex();
+  const navigate = useNavigate();
+  const {
+    datos, loading, error,
+    agregarRegistro, editarRegistro, eliminarRegistro,
+  } = useCapex();
 
   const [q, setQ] = useState('');
   const [estatus, setEstatus] = useState('Todos');
@@ -32,19 +38,21 @@ export default function ProyectosCapex() {
   const [soloAlertas, setSoloAlertas] = useState(false);
   const [sortKey, setSortKey] = useState('no');
   const [sortDir, setSortDir] = useState('asc');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editando, setEditando] = useState(null);
 
-  // Todos los hooks deben ir antes de cualquier return condicional
+  // --- Hooks de datos (antes de cualquier return) ---
   const estatusList = useMemo(
-    () => ['Todos', ...new Set(datos.map((d) => d.estatus).filter(Boolean))],
+    () => ['Todos', ...new Set((datos || []).map((d) => d.estatus).filter(Boolean))],
     [datos]
   );
   const prioridadList = useMemo(
-    () => ['Todas', ...new Set(datos.map((d) => d.prioridad).filter(Boolean))],
+    () => ['Todas', ...new Set((datos || []).map((d) => d.prioridad).filter(Boolean))],
     [datos]
   );
 
   const filtrados = useMemo(() => {
-    const base = datos.filter((d) => {
+    const base = (datos || []).filter((d) => {
       const okEstado = estatus === 'Todos' || d.estatus === estatus;
       const okPrior = prioridad === 'Todas' || d.prioridad === prioridad;
       const okAlert = !soloAlertas || (d.alertas && d.alertas.length > 0);
@@ -57,7 +65,7 @@ export default function ProyectosCapex() {
       return okEstado && okPrior && okAlert && okQ;
     });
 
-    return base.sort((a, b) => {
+    return [...base].sort((a, b) => {
       let va = a[sortKey];
       let vb = b[sortKey];
       if (sortKey === 'montoUSD') {
@@ -72,6 +80,7 @@ export default function ProyectosCapex() {
     });
   }, [datos, q, estatus, prioridad, soloAlertas, sortKey, sortDir]);
 
+  // --- Returns condicionales después de todos los hooks ---
   if (loading) return <div className="p-6">Cargando Excel...</div>;
   if (error) return <div className="p-6 text-red-600">Error: {error.message}</div>;
 
@@ -123,6 +132,36 @@ export default function ProyectosCapex() {
     XLSX.writeFile(wb, `CAPEX_Electrica_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
+  const abrirAgregar = () => {
+    setEditando(null);
+    setModalOpen(true);
+  };
+
+  const abrirEditar = (d) => {
+    setEditando(d);
+    setModalOpen(true);
+  };
+
+  const cerrarModal = () => {
+    setModalOpen(false);
+    setEditando(null);
+  };
+
+  const handleSave = (formData) => {
+    if (editando) {
+      editarRegistro(editando.id, formData);
+    } else {
+      agregarRegistro(formData);
+    }
+    cerrarModal();
+  };
+
+  const handleEliminar = (d) => {
+    if (window.confirm(`¿Eliminar el proyecto ${d.id}? Esta acción no se puede deshacer.`)) {
+      eliminarRegistro(d.id);
+    }
+  };
+
   return (
     <div className="p-6 space-y-5 bg-slate-50 min-h-screen">
       {/* Header */}
@@ -135,12 +174,20 @@ export default function ProyectosCapex() {
             Listado completo, filtros y seguimiento de registros
           </p>
         </div>
-        <button
-          onClick={exportarExcel}
-          className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg hover:bg-slate-50 flex items-center gap-2"
-        >
-          <Download size={14} /> Exportar Excel ({filtrados.length})
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={abrirAgregar}
+            className="px-3 py-2 text-xs bg-aes-blue text-white rounded-lg hover:opacity-90 flex items-center gap-1.5 font-medium"
+          >
+            <Plus size={14} /> Agregar proyecto
+          </button>
+          <button
+            onClick={exportarExcel}
+            className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg hover:bg-slate-50 flex items-center gap-2"
+          >
+            <Download size={14} /> Exportar Excel ({filtrados.length})
+          </button>
+        </div>
       </header>
 
       {/* KPIs */}
@@ -251,7 +298,7 @@ export default function ProyectosCapex() {
 
       {/* Tabla */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm overflow-x-auto">
-        <table className="w-full text-xs min-w-[1000px]">
+        <table className="w-full text-xs min-w-[1050px]">
           <thead className="text-slate-500 border-b">
             <tr>
               <Th onClick={() => toggleSort('id')} active={sortKey === 'id'} dir={sortDir}>ID</Th>
@@ -262,12 +309,13 @@ export default function ProyectosCapex() {
               <Th onClick={() => toggleSort('montoUSD')} active={sortKey === 'montoUSD'} dir={sortDir} className="text-right">Monto (USD)</Th>
               <Th onClick={() => toggleSort('proveedor')} active={sortKey === 'proveedor'} dir={sortDir}>Proveedor</Th>
               <Th className="text-center">Alertas</Th>
+              <Th className="text-center py-2 pl-2">Acciones</Th>
             </tr>
           </thead>
           <tbody>
             {filtrados.length === 0 && (
               <tr>
-                <td colSpan={8} className="py-6 text-center text-slate-400">
+                <td colSpan={9} className="py-6 text-center text-slate-400">
                   Sin resultados con los filtros actuales
                 </td>
               </tr>
@@ -306,11 +354,35 @@ export default function ProyectosCapex() {
                     <span className="text-slate-300">—</span>
                   )}
                 </td>
+                <td className="text-center whitespace-nowrap">
+                  <button
+                    onClick={() => abrirEditar(d)}
+                    className="p-1.5 text-slate-400 hover:text-aes-blue"
+                    title="Editar"
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    onClick={() => handleEliminar(d)}
+                    className="p-1.5 text-slate-400 hover:text-red-600"
+                    title="Eliminar"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {/* Modal Agregar / Editar */}
+      <ModalRegistro
+        open={modalOpen}
+        onClose={cerrarModal}
+        onSave={handleSave}
+        registro={editando}
+      />
     </div>
   );
 }
