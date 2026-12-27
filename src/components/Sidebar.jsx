@@ -23,14 +23,14 @@ const items = [
 
 const users = [
   {
-    name: 'Moises Alarcon',
-    role: 'Electrical & Automation Engineer',
-    photo: moisesPhoto,
-  },
-  {
     name: 'Pablo Reyes',
     role: 'LNG Terminal Electric Team Leader',
     photo: pabloPhoto,
+  },
+  {
+    name: 'Moises Alarcon',
+    role: 'Electrical & Automation Engineer',
+    photo: moisesPhoto,
   },
 ];
 
